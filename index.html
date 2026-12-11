@@ -53,6 +53,20 @@
     <button id="shotBtn" disabled>Screenshot</button>
     <label class="btn">Analyze photo<input id="photoInput" type="file" accept="image/*" hidden></label>
   </div>
+  <div class="panel">
+    <h2>Live neural tracking</h2>
+    <label>Auxiliary live model
+      <select id="liveVisionMode">
+        <option value="off">Off — object detector only</option>
+        <option value="pose">Full-body pose + joint motion (up to 2 people)</option>
+        <option value="hands">Hands + finger landmarks + gestures</option>
+        <option value="face">Face landmarks (no identity)</option>
+        <option value="segment">Body segmentation</option>
+      </select>
+    </label>
+    <p id="liveVisionStatus" class="dim">Select one auxiliary model. Models run one at a time to limit RAM use.</p>
+    <pre id="liveVisionDetails" class="lab-results">Live results appear here.</pre>
+  </div>
   <div class="row">
     <label>Resolution
       <select id="resSelect">
@@ -208,5 +222,6 @@
   <button data-go="settings">Settings</button>
 </nav>
 <script type="module" src="app.js"></script>
+<script defer src="/productos-badge.js"></script>
 </body>
 </html>

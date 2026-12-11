@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { iou, Tracker } from '../tracker.js';
-import { Perf } from '../perf.js';
-import { MODELS, MODES, RESOLUTIONS } from '../config.js';
+import { iou, Tracker } from './tracker.js';
+import { Perf } from './perf.js';
+import { MODELS, MODES, RESOLUTIONS } from './config.js';
 
 test('IoU is 1 for identical boxes and 0 for disjoint boxes', () => {
   const a = { x: 0, y: 0, w: 10, h: 10 };
@@ -53,7 +53,7 @@ test('all model entries have valid IDs, URLs and realistic input sizes', () => {
   assert.ok(MODELS.every(model => model.id && model.url.startsWith('https://') && model.mb > 0 && model.input > 0));
 });
 
-import { taskInfo } from '../advanced.js';
+import { taskInfo } from './advanced.js';
 test('advanced neural task catalog covers requested auxiliary vision modes', () => {
   assert.deepEqual(Object.keys(taskInfo).sort(), ['classify', 'face', 'hands', 'pose', 'segment']);
   assert.ok(Object.values(taskInfo).every(task => task.path.startsWith('https://')));

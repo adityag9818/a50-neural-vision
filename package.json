@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.js",
-    "check": "node --check app.js && node --check advanced.js && node --check camera.js && node --check config.js && node --check models.js && node --check perf.js && node --check tracker.js",
-    "validate": "node scripts/validate-static.js"
+    "test": "node --test *.test.js",
+    "check": "node --check app.js && node --check advanced.js && node --check live-recognition.js && node --check recognition-core.js && node --check camera.js && node --check config.js && node --check models.js && node --check perf.js && node --check tracker.js",
+    "validate": "node validate-static.js"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

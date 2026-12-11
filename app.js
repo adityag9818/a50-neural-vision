@@ -4,6 +4,7 @@ import * as camera from './camera.js';
 import { Tracker } from './tracker.js';
 import { Perf } from './perf.js';
 import * as advanced from './advanced.js';
+import * as liveVision from './live-recognition.js';
 
 const $ = id => document.getElementById(id);
 const video = $('video'), overlay = $('overlay'), ctx = overlay.getContext('2d');
@@ -36,6 +37,7 @@ let view = 'home';
 let loopId = 0, lastRun = 0, lastVideoTime = -1, lastUi = 0, lastLog = 0, errors = 0, lastDrop = 0;
 let camFrames = 0, camFps = 0, camSince = performance.now();
 let photoMode = false, switching = false;
+let liveOutput = null, lastLiveUi = 0;
 
 let toastTimer;
 function toast(msg) {
@@ -189,6 +191,19 @@ function startLoop() {
       resize(video.videoWidth, video.videoHeight);
       const dets = tracker.update(toDets(result, overlay.width, settings.facing === 'user'), t0);
       draw(dets);
+      if (liveVision.currentMode() !== 'off') {
+        try {
+          liveOutput = liveVision.process(video, t0);
+          liveVision.draw(ctx, liveOutput, overlay.width, overlay.height, settings.facing === 'user');
+          if (t0 - lastLiveUi > 500) {
+            $('liveVisionDetails').textContent = liveVision.describe(liveOutput);
+            lastLiveUi = t0;
+          }
+        } catch (visionError) {
+          console.warn('Auxiliary live vision failed', visionError);
+          $('liveVisionStatus').textContent = `Live model error: ${visionError.message}`;
+        }
+      }
       report(dets, ms, t0, 'camera');
       adapt(t0);
     } catch (e) {
@@ -599,6 +614,23 @@ async function runLabTask(kind) {
   } finally { buttons.forEach(b => b.disabled = false); }
 }
 document.querySelectorAll('[data-task]').forEach(b => b.onclick = () => runLabTask(b.dataset.task));
+$('liveVisionMode').onchange = async e => {
+  const kind = e.target.value;
+  liveOutput = null;
+  $('liveVisionDetails').textContent = kind === 'off' ? 'Live auxiliary vision is off.' : 'Loading model…';
+  $('liveVisionStatus').textContent = kind === 'off' ? 'Object detector only.' : `Downloading/loading ${kind} model. Keep this tab open.`;
+  try {
+    const message = await liveVision.setMode(kind);
+    $('liveVisionStatus').textContent = message;
+    if (kind === 'off') $('liveVisionDetails').textContent = 'Live auxiliary vision is off.';
+  } catch (err) {
+    $('liveVisionStatus').textContent = `Could not load ${kind}: ${err.message}`;
+    $('liveVisionDetails').textContent = 'Check the connection, then choose the model again. Only one auxiliary model can be active at once.';
+    e.target.value = 'off';
+    liveVision.setMode('off').catch(() => {});
+  }
+};
+addEventListener('pagehide', () => { liveVision.release(); advanced.releaseAux(); });
 $('releaseAuxBtn').onclick = () => { advanced.releaseAux(); $('labResults').textContent = 'Auxiliary model released. Downloaded model files remain cached.'; labMessage('No auxiliary model retained.'); };
 $('clearAuxBtn').onclick = async () => { if (!confirm('Delete all cached advanced models? They will need to download again.')) return; advanced.releaseAux(); await advanced.clearAuxCache(); labMessage('Cached advanced models deleted.'); };
 async function imageFromFile(file) { const bmp = await createImageBitmap(file); const c = document.createElement('canvas'); const scale = Math.min(1, 512 / Math.max(bmp.width, bmp.height)); c.width = Math.max(1, Math.round(bmp.width * scale)); c.height = Math.max(1, Math.round(bmp.height * scale)); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.(); return c; }
