@@ -619,6 +619,7 @@ $('liveVisionMode').onchange = async e => {
   liveOutput = null;
   $('liveVisionDetails').textContent = kind === 'off' ? 'Live auxiliary vision is off.' : 'Loading model…';
   $('liveVisionStatus').textContent = kind === 'off' ? 'Object detector only.' : `Downloading/loading ${kind} model. Keep this tab open.`;
+  $('liveVisionMode').disabled = true;
   try {
     const message = await liveVision.setMode(kind);
     $('liveVisionStatus').textContent = message;
@@ -628,7 +629,7 @@ $('liveVisionMode').onchange = async e => {
     $('liveVisionDetails').textContent = 'Check the connection, then choose the model again. Only one auxiliary model can be active at once.';
     e.target.value = 'off';
     liveVision.setMode('off').catch(() => {});
-  }
+  } finally { $('liveVisionMode').disabled = false; }
 };
 addEventListener('pagehide', () => { liveVision.release(); advanced.releaseAux(); });
 $('releaseAuxBtn').onclick = () => { advanced.releaseAux(); $('labResults').textContent = 'Auxiliary model released. Downloaded model files remain cached.'; labMessage('No auxiliary model retained.'); };

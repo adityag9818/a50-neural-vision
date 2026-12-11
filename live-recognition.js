@@ -5,11 +5,11 @@ const URLS = {
   pose:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task',
   hands:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task',
   face:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task',
-  segment:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float16/latest/selfie_multiclass_256x256.tflite'
+  segment:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite'
 };
 let runtime=null, active=null, mode='off', loading=null, lastTimestamp=-1;
 const poseTracks=new PoseTrackManager();
-let handHistory=[];
+const maskCanvas=document.createElement('canvas');
 async function bytes(url) {
   const key='a50-live-models-v1'; let cache;
   try { cache=await caches.open(key); const hit=await cache.match(url); if(hit)return new Uint8Array(await hit.arrayBuffer()); } catch {}
@@ -26,7 +26,7 @@ async function getRuntime() {
   }
   return runtime;
 }
-export function release() { try{active?.task?.close?.();}catch{} active=null; loading=null; poseTracks.reset(); handHistory=[]; lastTimestamp=-1; }
+export function release() { try{active?.task?.close?.();}catch{} active=null; loading=null; poseTracks.reset(); lastTimestamp=-1; }
 export function currentMode(){return mode;}
 export async function setMode(next) {
   if(!['off','pose','hands','face','segment'].includes(next)) throw new Error('Unknown live vision mode');
@@ -103,17 +103,17 @@ export function draw(ctx,out,w,h,mirror=false) {
     for(const face of out.faces) for(let i=0;i<face.length;i+=4){ctx.beginPath();ctx.arc(xOf(face[i]),yOf(face[i]),Math.max(1,w/600),0,Math.PI*2);ctx.fill();}
     ctx.restore();
   } else if(out.kind==='segment'&&out.mask) {
-    const {width,height,data}=out.mask, small=document.createElement('canvas');small.width=width;small.height=height;
-    const s=small.getContext('2d'), img=s.createImageData(width,height);
+    const {width,height,data}=out.mask; maskCanvas.width=width;maskCanvas.height=height;
+    const s=maskCanvas.getContext('2d'), img=s.createImageData(width,height);
     for(let i=0;i<data.length;i++){const person=data[i]>0&&data[i]<5;img.data[i*4]=34;img.data[i*4+1]=211;img.data[i*4+2]=238;img.data[i*4+3]=person?75:0;}
-    s.putImageData(img,0,0);ctx.save();ctx.globalAlpha=.55;ctx.drawImage(small,0,0,w,h);ctx.restore();
+    s.putImageData(img,0,0);ctx.save();ctx.globalAlpha=.55;ctx.drawImage(maskCanvas,0,0,w,h);ctx.restore();
   }
 }
 export function describe(out) {
   if(!out)return 'Waiting for a camera frame.';
-  if(out.kind==='pose')return out.people.map(p=>`Person #${p.id}: ${p.action}; ${p.movement} (landmark speed estimate ${p.motionSpeed.toFixed(2)} body-widths/s); joint angles: ${Object.entries(p.angles).map(([k,v])=>`${k} ${v==null?'—':Math.round(v)+'°'}`).join(', ')}`).join('\n')||'No body pose detected.';
+  if(out.kind==='pose')return out.people.map(p=>`Person #${p.id}: ${p.action}; ${p.movement} (landmark speed estimate ${p.motionSpeed.toFixed(2)} normalized frame units/s); joint angles: ${Object.entries(p.angles).map(([k,v])=>`${k} ${v==null?'—':Math.round(v)+'°'}`).join(', ')}`).join('\n')||'No body pose detected.';
   if(out.kind==='hands')return out.hands.map(h=>`${h.handedness} hand: ${h.gesture} (21 landmarks)`).join('\n')||'No hands detected.';
   if(out.kind==='face')return `${out.faces.length} face landmark set(s); facial landmarks only, not identity recognition.`;
-  if(out.kind==='segment')return out.mask?`Body segmentation mask: ${out.mask.width}×${out.mask.height}; estimated person pixels ${out.mask.data.filter(x=>x>0&&x<5).length}.`:'No segmentation mask returned.';
+  if(out.kind==='segment')if(!out.mask)return 'No segmentation mask returned.'; let personPixels=0; for(const value of out.mask.data) if(value===1)personPixels++; return `Person/background segmentation mask: ${out.mask.width}×${out.mask.height}; person pixels ${personPixels}.`;
   return '';
 }
