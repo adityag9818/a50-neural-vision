@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b18">
+<meta name="description" content="Mobile-first computer vision suite for live detection, tracking, landmarks, OCR and image analysis.">
+<title>A50 Neural Vision 2.0</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">A50 <b>NEURAL VISION 2.0</b></div>
+  <div id="modelStatus" class="status">No model loaded</div>
+</header>
+<div id="toast" role="alert" hidden></div>
+
+<main>
+<section id="view-home" class="view">
+  <div class="hero">
+    <h1>On-device object detection</h1>
+    <p>Camera frames are processed on this phone. Nothing is uploaded.</p>
+    <button class="primary" data-go="live">Open Live Vision</button>
+  </div>
+  <div class="cards">
+    <div class="card"><span>Network</span><b id="dNet">-</b></div>
+    <div class="card"><span>Cached models</span><b id="dCached">-</b></div>
+    <div class="card"><span>Camera</span><b id="dCam">-</b></div>
+    <div class="card"><span>Offline library</span><b id="dLib">-</b></div>
+  </div>
+  <div class="panel">
+    <h2>Build stages</h2>
+    <p><b>Vision suite:</b> detection, classification, tracking, counting, face/hand/pose landmarks, segmentation, motion analysis, OCR, image comparison and scene summaries.</p>
+    <p class="dim">Advanced models load only when selected to reduce RAM pressure. Cloud descriptions are optional and require an endpoint you provide.</p>
+  </div>
+  <button id="installBtn" class="primary" hidden>Install app</button>
+</section>
+
+<section id="view-live" class="view">
+  <div id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="overlay"></canvas>
+    <div id="placeholder">Press <b>Start</b> and allow camera access.<br><small>Frames stay on this phone.</small></div>
+    <div class="hud">
+      <span id="hFps">0 FPS</span><span id="hMs">- ms</span><span id="hCount">0 objects</span><span id="hRes">-</span>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="startBtn" class="primary">Start</button>
+    <button id="flipBtn">Flip camera</button>
+    <button id="shotBtn" disabled>Screenshot</button>
+    <label class="btn">Analyze photo<input id="photoInput" type="file" accept="image/*" hidden></label>
+  </div>
+  <div class="row">
+    <label>Resolution
+      <select id="resSelect">
+        <option value="low">Low 480x360</option>
+        <option value="mid">Medium 640x480</option>
+        <option value="high">High 1280x720</option>
+      </select>
+    </label>
+    <label>Show only
+      <select id="filterSelect">
+        <option value="all">Everything</option>
+        <option value="people">People</option>
+        <option value="vehicles">Vehicles</option>
+        <option value="animals">Animals</option>
+        <option value="furniture">Furniture</option>
+      </select>
+    </label>
+  </div>
+  <label class="slider">Minimum confidence <output id="confOut"></output>
+    <input id="confRange" type="range" min="20" max="90" step="5">
+  </label>
+  <div class="panel">
+    <h2>Results</h2>
+    <div id="counts" class="chips"></div>
+    <ul id="results"><li class="dim">No detections yet.</li></ul>
+    <div class="controls">
+      <button id="jsonBtn">Export JSON</button>
+      <button id="csvBtn">Export CSV</button>
+      <button id="clearBtn">Clear log</button>
+    </div>
+    <small id="logInfo" class="dim"></small>
+  </div>
+</section>
+
+<section id="view-models" class="view">
+  <h2>Model Laboratory</h2>
+  <p class="dim">All models detect the 80 COCO classes. Download once, then they work offline.</p>
+  <div id="modelList"></div>
+  <div class="panel">
+    <h2>Benchmark loaded model</h2>
+    <p class="dim">Times 20 real inferences on your last camera frame. Start the camera once first.</p>
+    <button id="benchBtn">Run benchmark</button>
+    <ul id="benchOut"></ul>
+  </div>
+  <button id="wipeBtn" class="danger">Delete all cached models</button>
+</section>
+
+<section id="view-lab" class="view">
+  <h2>Neural Lab</h2>
+  <p class="dim">Choose one auxiliary model at a time. Analysis runs locally on the phone; the first model/library download needs internet.</p>
+  <div class="panel">
+    <h2>Input</h2>
+    <div class="controls">
+      <label class="btn">Choose image<input id="labImage" type="file" accept="image/*" hidden></label>
+      <button id="useFrameBtn">Use current camera frame</button>
+    </div>
+    <img id="labPreview" alt="Selected analysis image" hidden style="width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#000">
+    <canvas id="labCanvas" hidden></canvas>
+    <div id="labInputHint" class="dim">No image selected.</div>
+    <label class="btn">Choose video clip<input id="labVideo" type="file" accept="video/*" hidden></label>
+    <button id="analyzeVideoBtn">Analyze video frames</button>
+  </div>
+  <div class="panel">
+    <h2>Neural tasks</h2>
+    <div class="controls">
+      <button data-task="classify">Image classification</button>
+      <button data-task="face">Face landmarks</button>
+      <button data-task="hands">Hand tracking</button>
+      <button data-task="pose">Pose estimation</button>
+      <button data-task="segment">Segmentation</button>
+      <button data-task="ocr">OCR text reading</button>
+      <button data-task="motion">Motion analysis</button>
+      <button data-task="scene">Scene summary</button>
+    </div>
+    <div id="labStatus" class="dim">Select an image, then choose a task.</div>
+    <pre id="labResults" class="lab-results">Results appear here.</pre>
+    <div class="controls"><button id="releaseAuxBtn">Release auxiliary model memory</button><button id="clearAuxBtn" class="danger">Delete cached advanced models</button></div>
+  </div>
+  <div class="panel">
+    <h2>Image comparison</h2>
+    <p class="dim">Select two images to compare visual pixel differences. This is not semantic similarity.</p>
+    <label class="btn">First image<input id="compareA" type="file" accept="image/*" hidden></label>
+    <label class="btn">Second image<input id="compareB" type="file" accept="image/*" hidden></label>
+    <button id="compareBtn">Compare images</button>
+    <div id="compareResult" class="dim"></div>
+  </div>
+  <div class="panel">
+    <h2>Local visual search</h2>
+    <p class="dim">Rank a batch of selected images against the current reference image using color-histogram similarity. This is local, lightweight visual matching—not semantic AI search.</p>
+    <label class="btn">Choose candidate images<input id="searchImages" type="file" accept="image/*" multiple hidden></label>
+    <button id="visualSearchBtn">Search selected images</button>
+    <pre id="visualSearchResult" class="lab-results">Choose a reference image above and candidate images here.</pre>
+  </div>
+  <div class="panel">
+    <h2>Optional cloud description</h2>
+    <p class="dim">No provider is bundled. Enter your own HTTPS endpoint. When you press Send, the selected image is transmitted to that endpoint. Do not send private images to an endpoint you do not trust.</p>
+    <label>Endpoint URL<input id="cloudEndpoint" type="url" placeholder="https://your-service.example/analyze"></label>
+    <button id="cloudSendBtn">Send selected image for description</button>
+    <div id="cloudResult" class="dim"></div>
+  </div>
+</section>
+
+<section id="view-perf" class="view">
+  <h2>Performance Monitor</h2>
+  <div class="cards">
+    <div class="card"><span>Detection FPS</span><b id="pFps">-</b></div>
+    <div class="card"><span>Camera FPS</span><b id="pCamFps">-</b></div>
+    <div class="card"><span>Median inference</span><b id="pMs">-</b></div>
+    <div class="card"><span>Slowest 5%</span><b id="pP95">-</b></div>
+    <div class="card"><span>Backend</span><b id="pBackend">-</b></div>
+    <div class="card"><span>Slowdown / heat</span><b id="pHeat">-</b></div>
+    <div class="card"><span>JS memory</span><b id="pMem">-</b></div>
+    <div class="card"><span>Battery</span><b id="pBat">-</b></div>
+  </div>
+  <canvas id="chart" width="600" height="180"></canvas>
+  <p class="dim">Inference time, last 90 runs. Browsers cannot read phone temperature, so "heat" is inferred from inference slowing down. JS memory excludes model and GPU memory.</p>
+</section>
+
+<section id="view-settings" class="view">
+  <h2>Settings</h2>
+  <div class="panel">
+    <label>Power mode
+      <select id="modeSelect">
+        <option value="low">Low power (up to 6 detections/s)</option>
+        <option value="balanced">Balanced (up to 15/s)</option>
+        <option value="performance">Performance (up to 25/s)</option>
+      </select>
+    </label>
+    <label>Processor
+      <select id="delegateSelect">
+        <option value="auto">Auto</option>
+        <option value="GPU">GPU (WebGL)</option>
+        <option value="CPU">CPU (WebAssembly)</option>
+      </select>
+    </label>
+    <label class="check"><input id="adaptCheck" type="checkbox"> Lower camera resolution when the phone slows down</label>
+  </div>
+  <div class="panel">
+    <h2>Privacy and permissions</h2>
+    <p>The camera permission is used only to show and analyse the live view. Frames and photos are never sent to a server. Screenshots and exports are saved only when you tap the button. No face or identity data is collected.</p>
+    <p>If you blocked the camera: tap the icon left of the address bar, open Permissions, set Camera to Allow, then reload.</p>
+    <p class="dim">The internet is used only to download the app, the MediaPipe library (jsDelivr) and models (Hugging Face).</p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button data-go="home">Home</button>
+  <button data-go="live">Live</button>
+  <button data-go="models">Models</button>
+  <button data-go="lab">Neural Lab</button>
+  <button data-go="perf">Monitor</button>
+  <button data-go="settings">Settings</button>
+</nav>
+<script type="module" src="app.js"></script>
+</body>
+</html>

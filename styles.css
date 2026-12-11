@@ -1,0 +1,49 @@
+:root{--bg:#050b18;--panel:#0c1730;--line:#1d3158;--text:#e6f1ff;--dim:#8ca3c7;--cyan:#22d3ee;--blue:#3b82f6}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:radial-gradient(circle at 50% -10%,#10285a,var(--bg) 55%) fixed;color:var(--text);font:15px/1.5 system-ui,Roboto,sans-serif;min-height:100vh;padding-bottom:76px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px}
+.brand{letter-spacing:.14em;font-size:13px}.brand b{color:var(--cyan)}
+.status{font-size:12px;color:var(--dim);text-align:right}
+main{max-width:640px;margin:auto;padding:0 16px}
+.view{display:none;animation:in .25s ease}.view.active{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+h1{font-size:24px;line-height:1.2}h2{font-size:16px;margin-bottom:8px}p{margin:6px 0}
+.dim{color:var(--dim)}
+.hero,.panel,.model{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.hero button{margin-top:10px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.card span{display:block;font-size:12px;color:var(--dim)}.card b{color:var(--cyan);font-size:17px}
+button,.btn,select{min-height:44px;border:1px solid var(--line);background:#0f1d3d;color:var(--text);border-radius:12px;padding:8px 14px;font:inherit;text-align:center}
+.btn{display:flex;align-items:center;justify-content:center}
+button:disabled{opacity:.4}
+.primary{background:linear-gradient(90deg,var(--blue),var(--cyan));border:0;color:#021022;font-weight:700}
+.danger{color:#fda4af;border-color:#7f1d3a;width:100%;margin:8px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:13px;color:var(--dim);margin:6px 0}label select{display:block;width:100%;margin-top:4px}
+label.btn{color:var(--text);font-size:15px;margin:0}
+.slider input{width:100%;accent-color:var(--cyan);min-height:36px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}
+#stage{position:relative;height:60vh;background:#000;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 0 30px #22d3ee22}
+#video,#overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#video.mirror{transform:scaleX(-1)}
+#placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--dim)}
+.hud{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
+.hud span,.chips span{background:#031025cc;border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:12px;color:var(--cyan)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+ul{list-style:none}li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.model h3{font-size:15px}.model .controls{margin-bottom:0}
+.model.loaded{border-color:var(--cyan);box-shadow:0 0 18px #22d3ee33}
+progress{width:100%;accent-color:var(--cyan)}
+#chart{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:12px}
+#toast{position:fixed;left:12px;right:12px;bottom:86px;z-index:5;background:#3b1226;border:1px solid #f43f5e;border-radius:12px;padding:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#061022f2;border-top:1px solid var(--line);z-index:4}
+nav button{padding:8px 0;font-size:12px;background:none;border-color:transparent;color:var(--dim)}
+nav button.active{color:var(--cyan);border-color:var(--line);background:var(--panel)}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+.lab-results{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;background:#030916;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;color:#c9e7ff;font:12px/1.5 ui-monospace,monospace}
+#labPreview{display:block;margin:8px auto}
+#cloudEndpoint{display:block;width:100%;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:12px;background:#0f1d3d;color:var(--text);padding:8px}
+nav{grid-template-columns:repeat(6,1fr)}nav button{font-size:11px;padding-left:1px;padding-right:1px}
