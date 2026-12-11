@@ -10,13 +10,13 @@ A mobile-first Progressive Web App (PWA) for on-device object detection on Andro
 - On-demand image classification, face landmarks (no identity recognition), 21-point hand landmarks, 33-point pose landmarks, person/background segmentation and OCR (English)
 - Live full-body pose tracking for up to two people, estimated elbow/shoulder/hip/knee/ankle joint angles, short-term pose IDs and frame-normalized landmark movement estimates
 - Live hand landmark tracking with basic geometry-based labels (open palm, fist, pointing and finger count); live face landmarks without identity recognition
-- Selectable live pose, hands, face or segmentation mode; only one auxiliary model is active at a time
+- Automatic live body-pose and joint-angle inference with MediaPipe Pose Landmarker plus trained neural hand-gesture classification and hand landmarks with MediaPipe Gesture Recognizer; both initialize without a mode selector
 - Motion difference between two tapped camera-frame captures; detector-based scene summary
 - Sparse video-clip analysis (up to 12 frames from the first 120 seconds)
 - Local visual matching across up to 30 selected images using a lightweight color histogram
 - Two-image pixel comparison (not semantic similarity)
 - Optional cloud description through a user-supplied HTTPS endpoint; image transmission requires an explicit button press and confirmation
-- On-demand auxiliary model loading and release to limit memory use on 4 GB devices
+- Sequential neural-model initialization, low-resolution camera input, independent pose/gesture inference pacing, and frame dropping to reduce latency on 4 GB devices
 - Low/balanced/performance inference pacing, adaptive resolution, performance monitor and PWA caching
 - GitHub Actions workflow for static-site deployment to GitHub Pages
 
@@ -83,7 +83,7 @@ Record actual values; do not assume a target FPS before testing. Stop the test i
 - Detection is limited to the classes supported by the selected model; it is not general scene understanding.
 - Tracking IDs are temporary and may change after occlusion or movement.
 - The object detector remains limited to its trained COCO label set (about 80 classes); 10,000-class object recognition is not included because no compatible trained model is bundled. A taxonomy or larger label list alone cannot add recognition capability.
-- RGB cameras estimate visible body landmarks and joint geometry; they do not see internal bones. Pose-derived activity labels and hand gestures are lightweight geometric heuristics, not a trained temporal action-recognition model. Pose IDs are short-term and can switch after occlusion or crossing people.
-- General-purpose scene reasoning, multi-person identity recognition, bundled cloud AI provider, accounts and server-side storage are not included. The visual search ranks color similarity only; video analysis samples frames rather than tracking objects continuously through the clip. Auxiliary tasks are opt-in and may be slow or fail on low-memory/older browsers. OCR language is English by default. Cloud endpoint compatibility depends on its request format and CORS policy.
+- RGB cameras estimate visible body landmarks and joint geometry; they do not see internal bones. Pose-derived activity labels remain lightweight geometric heuristics, not a trained temporal action-recognition model. Hand gesture labels come from MediaPipe's pretrained gesture-classification neural network. Pose IDs are short-term and can switch after occlusion or crossing people.
+- General-purpose scene reasoning, multi-person identity recognition, bundled cloud AI provider, accounts and server-side storage are not included. The visual search ranks color similarity only; video analysis samples frames rather than tracking objects continuously through the clip. Automatic live pose and hand recognition is CPU-intensive and its actual frame rate depends on device/browser thermal and memory limits; face and segmentation remain separate Neural Lab tasks. OCR language is English by default. Cloud endpoint compatibility depends on its request format and CORS policy.
 - Performance varies with lighting, browser version, model, available RAM, GPU driver and thermal state.
 - Do not use for medical, driving, security or other safety-critical decisions.

@@ -8,6 +8,7 @@
 <title>A50 Neural Vision 3.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -50,24 +51,15 @@
   <div class="controls">
     <button id="startBtn" class="primary">Start</button>
     <button id="flipBtn">Flip camera</button>
-    <button id="shotBtn" disabled>Screenshot</button>
-    <label class="btn">Analyze photo<input id="photoInput" type="file" accept="image/*" hidden></label>
+    <button id="shotBtn" disabled hidden>Screenshot</button>
+    <label class="btn" hidden>Analyze photo<input id="photoInput" type="file" accept="image/*" hidden></label>
   </div>
   <div class="panel">
-    <h2>Live neural tracking</h2>
-    <label>Auxiliary live model
-      <select id="liveVisionMode">
-        <option value="off">Off — object detector only</option>
-        <option value="pose">Full-body pose + joint motion (up to 2 people)</option>
-        <option value="hands">Hands + finger landmarks + gestures</option>
-        <option value="face">Face landmarks (no identity)</option>
-        <option value="segment">Body segmentation</option>
-      </select>
-    </label>
-    <p id="liveVisionStatus" class="dim">Select one auxiliary model. Models run one at a time to limit RAM use.</p>
-    <pre id="liveVisionDetails" class="lab-results">Live results appear here.</pre>
+    <h2>Automatic body and gesture tracking</h2>
+    <p id="liveVisionStatus" class="dim">Press Start. Body pose, joint movement, hands and gestures initialize automatically.</p>
+    <pre id="liveVisionDetails" class="lab-results">Waiting for camera. No model selection required.</pre>
   </div>
-  <div class="row">
+  <div class="row" hidden>
     <label>Resolution
       <select id="resSelect">
         <option value="low">Low 480x360</option>
@@ -85,10 +77,10 @@
       </select>
     </label>
   </div>
-  <label class="slider">Minimum confidence <output id="confOut"></output>
+  <label class="slider" hidden>Minimum confidence <output id="confOut"></output>
     <input id="confRange" type="range" min="20" max="90" step="5">
   </label>
-  <div class="panel">
+  <div class="panel" hidden>
     <h2>Results</h2>
     <div id="counts" class="chips"></div>
     <ul id="results"><li class="dim">No detections yet.</li></ul>

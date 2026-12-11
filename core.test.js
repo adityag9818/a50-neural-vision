@@ -37,7 +37,7 @@ test('performance pacing respects configured FPS cap', () => {
 });
 
 test('hardware presets and model catalog are present and bounded', () => {
-  assert.deepEqual(RESOLUTIONS.low, [480, 360]);
+  assert.deepEqual(RESOLUTIONS.low, [320, 240]);
   assert.ok(MODELS.length >= 3);
   assert.ok(MODELS.every(model => model.url.startsWith('https://') && model.input <= 448));
 });

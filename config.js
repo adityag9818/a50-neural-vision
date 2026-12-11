@@ -13,7 +13,7 @@ export const MODELS = [
   m('lite2-int8', 'EfficientDet-Lite2 int8', 'EfficientDet-Lite2', 'efficientdet_lite2_int8.tflite', 7.5, 448, 'CPU', 'More accurate and clearly slower.'),
 ];
 
-export const RESOLUTIONS = { low: [480, 360], mid: [640, 480], high: [1280, 720] };
+export const RESOLUTIONS = { low: [320, 240], mid: [640, 480], high: [1280, 720] };
 export const MODES = { low: 6, balanced: 15, performance: 25 };
 export const GROUPS = {
   people: ['person'],

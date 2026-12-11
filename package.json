@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test *.test.js",
     "check": "node --check app.js && node --check advanced.js && node --check live-recognition.js && node --check recognition-core.js && node --check camera.js && node --check config.js && node --check models.js && node --check perf.js && node --check tracker.js",
-    "validate": "node validate-static.js"
+    "validate": "node validate-static.js",
+    "icon": "node make-icon-512.js"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

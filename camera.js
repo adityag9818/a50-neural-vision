@@ -14,7 +14,7 @@ export async function start(video, facing, res, onLost) {
   const mine = ++token;
   const [width, height] = RESOLUTIONS[res] || RESOLUTIONS.low;
   const attempts = [
-    { audio: false, video: { facingMode: { ideal: facing }, width: { ideal: width }, height: { ideal: height }, frameRate: { ideal: 24, max: 30 } } },
+    { audio: false, video: { facingMode: { ideal: facing }, width: { ideal: width }, height: { ideal: height }, frameRate: { ideal: 20, max: 24 } } },
     { audio: false, video: { facingMode: { ideal: facing } } },
   ];
   let next;

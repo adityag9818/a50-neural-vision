@@ -152,9 +152,25 @@ document.addEventListener('visibilitychange', sync);
 
 $('startBtn').onclick = async () => {
   wanted = !wanted;
+  if (wanted) { settings.res = 'low'; $('resSelect').value = 'low'; save(); }
   $('startBtn').textContent = wanted ? 'Stop' : 'Start';
   await sync();
-  if (wanted) ensureModel();
+  if (wanted && camera.active()) {
+    // Body and hand analysis is the primary live workload; skip the unrelated object detector.
+    try {
+      $('liveVisionStatus').textContent = 'Loading automatic body and gesture recognition…';
+      await liveVision.startAuto(message => { $('liveVisionStatus').textContent = message; });
+      $('liveVisionStatus').textContent = 'Automatic body + hand + finger tracking active.';
+    } catch (error) {
+      console.error(error);
+      $('liveVisionStatus').textContent = `Recognition could not start: ${error.message}`;
+      toast('Body recognition could not initialize. Check internet and reload once.');
+    }
+  } else if (!wanted) {
+    liveVision.release();
+    $('liveVisionStatus').textContent = 'Recognition stopped.';
+    $('liveVisionDetails').textContent = 'Press Start to begin automatic tracking.';
+  }
 };
 $('flipBtn').onclick = async () => {
   settings.facing = settings.facing === 'user' ? 'environment' : 'user';
@@ -174,38 +190,41 @@ function startLoop() {
   cancelAnimationFrame(loopId);
   const tick = now => {
     loopId = requestAnimationFrame(tick);
-    if (video.currentTime === lastVideoTime) return; // no new camera frame
+    if (video.currentTime === lastVideoTime || video.readyState < 2) return;
     lastVideoTime = video.currentTime;
     camFrames++;
     if (now - camSince >= 1000) { camFps = camFrames * 1000 / (now - camSince); camFrames = 0; camSince = now; }
+    resize(video.videoWidth, video.videoHeight);
+    const t0 = performance.now();
+    // Dedicated real-time body pipeline: do not serialize an object detector ahead of pose/hand inference.
+    if (liveVision.currentMode() === 'auto') {
+      try {
+        liveOutput = liveVision.process(video, t0);
+        ctx.clearRect(0, 0, overlay.width, overlay.height);
+        liveVision.draw(ctx, liveOutput, overlay.width, overlay.height, settings.facing === 'user');
+        if (t0 - lastLiveUi > 350) {
+          $('liveVisionDetails').textContent = liveVision.describe(liveOutput);
+          $('hFps').textContent = `${camFps.toFixed(1)} camera FPS`;
+          $('hCount').textContent = `${liveOutput.people.length} people · ${liveOutput.hands.length} hands`;
+          $('hRes').textContent = `${overlay.width}×${overlay.height}`;
+          lastLiveUi = t0;
+        }
+      } catch (visionError) {
+        console.warn('Automatic body vision failed', visionError);
+        $('liveVisionStatus').textContent = `Recognition error: ${visionError.message}`;
+      }
+      return;
+    }
+    // Keep legacy object detection available outside the automatic body-tracking session.
     const { detector } = models.state;
-    if (!detector || switching || video.readyState < 2) return;
-    if (now - lastRun < perf.interval(MODES[settings.mode])) return; // frame skip
+    if (!detector || switching || now - lastRun < perf.interval(MODES[settings.mode])) return;
     lastRun = now;
     try {
-      const t0 = performance.now();
       const result = detector.detectForVideo(video, t0);
       const ms = performance.now() - t0;
-      errors = 0;
-      perf.add(ms, t0);
-      resize(video.videoWidth, video.videoHeight);
+      errors = 0; perf.add(ms, t0);
       const dets = tracker.update(toDets(result, overlay.width, settings.facing === 'user'), t0);
-      draw(dets);
-      if (liveVision.currentMode() !== 'off') {
-        try {
-          liveOutput = liveVision.process(video, t0);
-          liveVision.draw(ctx, liveOutput, overlay.width, overlay.height, settings.facing === 'user');
-          if (t0 - lastLiveUi > 500) {
-            $('liveVisionDetails').textContent = liveVision.describe(liveOutput);
-            lastLiveUi = t0;
-          }
-        } catch (visionError) {
-          console.warn('Auxiliary live vision failed', visionError);
-          $('liveVisionStatus').textContent = `Live model error: ${visionError.message}`;
-        }
-      }
-      report(dets, ms, t0, 'camera');
-      adapt(t0);
+      draw(dets); report(dets, ms, t0, 'camera'); adapt(t0);
     } catch (e) {
       console.error(e);
       if (++errors >= 3) recover();
@@ -614,23 +633,7 @@ async function runLabTask(kind) {
   } finally { buttons.forEach(b => b.disabled = false); }
 }
 document.querySelectorAll('[data-task]').forEach(b => b.onclick = () => runLabTask(b.dataset.task));
-$('liveVisionMode').onchange = async e => {
-  const kind = e.target.value;
-  liveOutput = null;
-  $('liveVisionDetails').textContent = kind === 'off' ? 'Live auxiliary vision is off.' : 'Loading model…';
-  $('liveVisionStatus').textContent = kind === 'off' ? 'Object detector only.' : `Downloading/loading ${kind} model. Keep this tab open.`;
-  $('liveVisionMode').disabled = true;
-  try {
-    const message = await liveVision.setMode(kind);
-    $('liveVisionStatus').textContent = message;
-    if (kind === 'off') $('liveVisionDetails').textContent = 'Live auxiliary vision is off.';
-  } catch (err) {
-    $('liveVisionStatus').textContent = `Could not load ${kind}: ${err.message}`;
-    $('liveVisionDetails').textContent = 'Check the connection, then choose the model again. Only one auxiliary model can be active at once.';
-    e.target.value = 'off';
-    liveVision.setMode('off').catch(() => {});
-  } finally { $('liveVisionMode').disabled = false; }
-};
+// Recognition starts automatically when the camera starts; no model selector is exposed.
 addEventListener('pagehide', () => { liveVision.release(); advanced.releaseAux(); });
 $('releaseAuxBtn').onclick = () => { advanced.releaseAux(); $('labResults').textContent = 'Auxiliary model released. Downloaded model files remain cached.'; labMessage('No auxiliary model retained.'); };
 $('clearAuxBtn').onclick = async () => { if (!confirm('Delete all cached advanced models? They will need to download again.')) return; advanced.releaseAux(); await advanced.clearAuxCache(); labMessage('Cached advanced models deleted.'); };

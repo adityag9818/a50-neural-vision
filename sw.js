@@ -1,9 +1,9 @@
 // Offline support. App files: network first, so your edits show up after a reload.
 // MediaPipe library: cache first (the version is pinned). Models are cached by models.js.
-const APP = 'a50-app-4';
+const APP = 'a50-app-6';
 const LIB = 'a50-lib-1.3.0';
 const LIB_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0';
-const APP_FILES = ['./', 'index.html', 'styles.css', 'app.js', 'advanced.js', 'config.js', 'models.js', 'camera.js', 'tracker.js', 'recognition-core.js', 'live-recognition.js', 'perf.js', 'manifest.webmanifest', 'icon-192.png'];
+const APP_FILES = ['./', 'index.html', 'styles.css', 'app.js', 'advanced.js', 'config.js', 'models.js', 'camera.js', 'tracker.js', 'recognition-core.js', 'live-recognition.js', 'perf.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const LIB_FILES = ['/vision_bundle.mjs', '/wasm/vision_wasm_internal.js', '/wasm/vision_wasm_internal.wasm'].map(f => LIB_BASE + f);
 
 self.addEventListener('install', e => {
