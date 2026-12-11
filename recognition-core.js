@@ -19,6 +19,19 @@ export function poseAngles(p) {
   };
   return Object.fromEntries(Object.entries(pairs).map(([k, ids]) => [k, jointAngle(...ids.map(i=>p[i]))]));
 }
+export function jointAngle3D(a,b,c) {
+  if (![a,b,c].every(p => visible(p) && Number.isFinite(p.z))) return null;
+  const u=[a.x-b.x,a.y-b.y,a.z-b.z], v=[c.x-b.x,c.y-b.y,c.z-b.z];
+  const nu=Math.hypot(...u), nv=Math.hypot(...v);
+  if (!nu || !nv) return null;
+  const dot=(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/(nu*nv);
+  return Math.acos(Math.max(-1,Math.min(1,dot)))*180/Math.PI;
+}
+export function poseAngles3D(p) {
+  if (!p || p.length < 29) return {};
+  const pairs={leftElbow:[11,13,15],rightElbow:[12,14,16],leftShoulder:[13,11,23],rightShoulder:[14,12,24],leftHip:[11,23,25],rightHip:[12,24,26],leftKnee:[23,25,27],rightKnee:[24,26,28],leftAnkle:[25,27,31],rightAnkle:[26,28,32]};
+  return Object.fromEntries(Object.entries(pairs).map(([k,ids])=>[k,jointAngle3D(...ids.map(i=>p[i]))]));
+}
 export function classifyHandGesture(p) {
   if (!p || p.length < 21) return 'unknown';
   const dist = (a,b) => Math.hypot(p[a].x-p[b].x, p[a].y-p[b].y);

@@ -652,6 +652,19 @@ $('compareBtn').onclick = async () => {
   } catch(e) { $('compareResult').textContent = `Comparison failed: ${e.message}`; }
 };
 
+$('semanticCompareBtn').onclick = async () => {
+  const a = $('compareA').files?.[0], b = $('compareB').files?.[0];
+  if (!a || !b) return toast('Choose both images first.');
+  const btn = $('semanticCompareBtn'); btn.disabled = true;
+  $('semanticCompareResult').textContent = 'Loading on-device image embedding model…';
+  try {
+    const [imageA, imageB] = await Promise.all([imageFromFile(a), imageFromFile(b)]);
+    const similarity = await advanced.compareSemanticImages(imageA, imageB);
+    $('semanticCompareResult').textContent = `Semantic cosine similarity: ${similarity.toFixed(4)} (${(similarity * 100).toFixed(1)}% score). Higher means the model considers the image features more alike; this is not a calibrated probability.`;
+  } catch(e) { $('semanticCompareResult').textContent = `Semantic comparison failed: ${e.message}`; }
+  finally { btn.disabled = false; }
+};
+
 $('analyzeVideoBtn').onclick = async () => {
   const file = $('labVideo').files?.[0];
   if (!file) return toast('Choose a video clip first.');

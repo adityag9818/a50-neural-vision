@@ -8,15 +8,15 @@ A mobile-first Progressive Web App (PWA) for on-device object detection on Andro
 - Still-photo detection, annotated screenshots, JSON/CSV result logs
 - Four selectable object detector models with CPU/GPU fallback
 - On-demand image classification, face landmarks (no identity recognition), 21-point hand landmarks, 33-point pose landmarks, person/background segmentation and OCR (English)
-- Live full-body pose tracking for up to two people, estimated elbow/shoulder/hip/knee/ankle joint angles, short-term pose IDs and frame-normalized landmark movement estimates
+- Unified live human landmark pipeline using MediaPipe Holistic Landmarker: face landmarks, 33 body landmarks, left/right 21-point hand landmarks and 3D pose world coordinates
 - Live hand landmark tracking with basic geometry-based labels (open palm, fist, pointing and finger count); live face landmarks without identity recognition
-- Automatic live body-pose and joint-angle inference with MediaPipe Pose Landmarker plus trained neural hand-gesture classification and hand landmarks with MediaPipe Gesture Recognizer; both initialize without a mode selector
+- Estimated 3D joint angles from pose world landmarks when available, with 2D fallback; short-term pose tracking IDs and movement estimates. The fallback path retains the separate trained MediaPipe Gesture Recognizer.
 - Motion difference between two tapped camera-frame captures; detector-based scene summary
 - Sparse video-clip analysis (up to 12 frames from the first 120 seconds)
 - Local visual matching across up to 30 selected images using a lightweight color histogram
-- Two-image pixel comparison (not semantic similarity)
+- Two-image pixel comparison plus optional on-device semantic image similarity using MediaPipe Image Embedder (MobileNetV3 Small)
 - Optional cloud description through a user-supplied HTTPS endpoint; image transmission requires an explicit button press and confirmation
-- Sequential neural-model initialization, low-resolution camera input, independent pose/gesture inference pacing, and frame dropping to reduce latency on 4 GB devices
+- SHA-256 verification of the pinned 13.68 MB Holistic model before caching, GPU-first initialization with CPU fallback, and optional models loaded only when needed
 - Low/balanced/performance inference pacing, adaptive resolution, performance monitor and PWA caching
 - GitHub Actions workflow for static-site deployment to GitHub Pages
 
@@ -78,12 +78,21 @@ The following tests must be completed on the actual Galaxy A50; automated deskto
 
 Record actual values; do not assume a target FPS before testing. Stop the test if the phone becomes excessively hot or unstable.
 
+## Open-source integrations and attribution
+
+- [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) — Apache-2.0. Used for object detection, Holistic Landmarker, face/hand/pose tasks, segmentation, classification and image embeddings.
+- [MediaPipe Web Samples](https://github.com/google-ai-edge/mediapipe-samples-web) — official implementation examples used as API/architecture reference; the sample application is not copied wholesale.
+- [Tesseract.js](https://github.com/naptha/tesseract.js) — OCR dependency loaded on demand; retain its upstream licence and notices.
+- TensorFlow.js, OpenCV.js, ONNX Runtime Web and Transformers.js were evaluated as possible integrations. They are not all loaded into the current runtime: redundant inference engines would increase download size, memory use and heat without a demonstrated benefit on a 4 GB phone. Add another runtime only for a specific capability that the existing MediaPipe stack cannot provide.
+
+Model weights and third-party packages remain subject to their own upstream licences and notices. Verify the licence of any replacement model before redistribution.
+
 ## Known limitations
 
 - Detection is limited to the classes supported by the selected model; it is not general scene understanding.
 - Tracking IDs are temporary and may change after occlusion or movement.
 - The object detector remains limited to its trained COCO label set (about 80 classes); 10,000-class object recognition is not included because no compatible trained model is bundled. A taxonomy or larger label list alone cannot add recognition capability.
-- RGB cameras estimate visible body landmarks and joint geometry; they do not see internal bones. Pose-derived activity labels remain lightweight geometric heuristics, not a trained temporal action-recognition model. Hand gesture labels come from MediaPipe's pretrained gesture-classification neural network. Pose IDs are short-term and can switch after occlusion or crossing people.
-- General-purpose scene reasoning, multi-person identity recognition, bundled cloud AI provider, accounts and server-side storage are not included. The visual search ranks color similarity only; video analysis samples frames rather than tracking objects continuously through the clip. Automatic live pose and hand recognition is CPU-intensive and its actual frame rate depends on device/browser thermal and memory limits; face and segmentation remain separate Neural Lab tasks. OCR language is English by default. Cloud endpoint compatibility depends on its request format and CORS policy.
+- RGB cameras estimate visible surface landmarks and joint geometry; they cannot see internal bones or directly measure every bone's motion. Pose-derived activity labels and gestures in the unified Holistic path are geometric estimates, not trained temporal action/sign-language models. The fallback path uses a trained gesture classifier. Holistic is optimized for one primary person, not robust multi-person identity tracking.
+- General-purpose scene reasoning, multi-person identity recognition, bundled cloud AI provider, accounts and server-side storage are not included. The visual search ranks color similarity; semantic image comparison is an optional separate embedding task. Video analysis samples frames rather than tracking objects continuously through the clip. Holistic inference speed depends on browser GPU support, device thermal state and memory. OCR language is English by default. Cloud endpoint compatibility depends on its request format and CORS policy.
 - Performance varies with lighting, browser version, model, available RAM, GPU driver and thermal state.
 - Do not use for medical, driving, security or other safety-critical decisions.

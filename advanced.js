@@ -16,7 +16,8 @@ const TASKS = {
   hands: { name: 'Hand landmarks', path: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task' },
   pose: { name: 'Pose landmarks', path: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task' },
   segment: { name: 'Image segmentation', path: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite' },
-  classify: { name: 'Image classification', path: 'https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/float32/1/efficientnet_lite0.tflite' }
+  classify: { name: 'Image classification', path: 'https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/float32/1/efficientnet_lite0.tflite' },
+  embed: { name: 'Semantic image embeddings', path: 'https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/1/mobilenet_v3_small.tflite' }
 };
 async function getRuntime() {
   if (!runtime) {
@@ -40,6 +41,7 @@ async function taskFor(kind) {
   if (kind === 'pose') task = await lib.PoseLandmarker.createFromOptions(files, { baseOptions, runningMode: 'IMAGE', numPoses: 2 });
   if (kind === 'segment') task = await lib.ImageSegmenter.createFromOptions(files, { baseOptions, runningMode: 'IMAGE', outputCategoryMask: true, outputConfidenceMasks: false });
   if (kind === 'classify') task = await lib.ImageClassifier.createFromOptions(files, { baseOptions, runningMode: 'IMAGE', maxResults: 5 });
+  if (kind === 'embed') task = await lib.ImageEmbedder.createFromOptions(files, { baseOptions, runningMode: 'IMAGE', l2Normalize: true, quantize: false });
   active = { kind, task };
   return task;
 }
@@ -51,6 +53,16 @@ export async function analyze(kind, image) {
   if (kind === 'pose') return { kind, result: task.detect(image) };
   if (kind === 'segment') return { kind, result: task.segment(image) };
   if (kind === 'classify') return { kind, result: task.classify(image) };
+  if (kind === 'embed') return { kind, result: task.embed(image) };
+}
+
+export async function compareSemanticImages(imageA, imageB) {
+  const task = await taskFor('embed');
+  const a = task.embed(imageA).embeddings?.[0];
+  const b = task.embed(imageB).embeddings?.[0];
+  if (!a || !b) throw new Error('The image embedder did not return both feature vectors.');
+  const similarity = runtime.lib.ImageEmbedder.cosineSimilarity(a, b);
+  return Math.max(-1, Math.min(1, similarity));
 }
 async function ocr(image) {
   if (!window.Tesseract) await new Promise((resolve, reject) => {

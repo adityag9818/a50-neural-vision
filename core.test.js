@@ -55,6 +55,6 @@ test('all model entries have valid IDs, URLs and realistic input sizes', () => {
 
 import { taskInfo } from './advanced.js';
 test('advanced neural task catalog covers requested auxiliary vision modes', () => {
-  assert.deepEqual(Object.keys(taskInfo).sort(), ['classify', 'face', 'hands', 'pose', 'segment']);
+  assert.deepEqual(Object.keys(taskInfo).sort(), ['classify', 'embed', 'face', 'hands', 'pose', 'segment']);
   assert.ok(Object.values(taskInfo).every(task => task.path.startsWith('https://')));
 });

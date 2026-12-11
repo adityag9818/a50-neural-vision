@@ -1,16 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { jointAngle, poseAngles, classifyHandGesture, PoseTrackManager } from './recognition-core.js';
+import { jointAngle, jointAngle3D, poseAngles, poseAngles3D, classifyHandGesture, PoseTrackManager } from './recognition-core.js';
 
 test('joint angle computes a right angle and rejects missing landmarks', () => {
   assert.equal(Math.round(jointAngle({x:1,y:0},{x:0,y:0},{x:0,y:1})), 90);
   assert.equal(jointAngle(null,{x:0,y:0},{x:1,y:1}), null);
 });
 
+test('3D joint angle computes a right angle and rejects missing depth', () => {
+  assert.equal(Math.round(jointAngle3D({x:1,y:0,z:0},{x:0,y:0,z:0},{x:0,y:1,z:0})),90);
+  assert.equal(jointAngle3D({x:1,y:0},{x:0,y:0,z:0},{x:0,y:1,z:0}),null);
+});
+
 test('pose angle output contains left and right limb joints', () => {
   const p=Array.from({length:33},(_,i)=>({x:i/100,y:i/100,visibility:1}));
   const result=poseAngles(p);
   assert.ok('leftElbow' in result && 'rightKnee' in result && 'leftAnkle' in result);
+  const world=p.map(q=>({...q,z:0}));
+  const result3d=poseAngles3D(world);
+  assert.ok('leftElbow' in result3d && 'rightKnee' in result3d && 'leftAnkle' in result3d);
 });
 
 test('hand gesture classifier detects a synthetic open palm and fist', () => {

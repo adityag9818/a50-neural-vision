@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050b18">
 <meta name="description" content="Mobile-first computer vision suite for live detection, tracking, landmarks, OCR and image analysis.">
-<title>A50 Neural Vision 3.0</title>
+<title>A50 Neural Vision 3.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-512.png">
@@ -55,8 +55,8 @@
     <label class="btn" hidden>Analyze photo<input id="photoInput" type="file" accept="image/*" hidden></label>
   </div>
   <div class="panel">
-    <h2>Automatic body, hand, gesture and face tracking</h2>
-    <p id="liveVisionStatus" class="dim">Press Start. Body pose, joint movement, hand/finger landmarks, gestures and face landmarks initialize automatically.</p>
+    <h2>Unified human landmark tracking</h2>
+    <p id="liveVisionStatus" class="dim">Press Start to initialize the unified Holistic model for face, body and both hands. Joint angles are estimates from visible landmarks.</p>
     <pre id="liveVisionDetails" class="lab-results">Waiting for camera. No model selection required.</pre>
   </div>
   <div class="row" hidden>
@@ -142,8 +142,10 @@
     <p class="dim">Select two images to compare visual pixel differences. This is not semantic similarity.</p>
     <label class="btn">First image<input id="compareA" type="file" accept="image/*" hidden></label>
     <label class="btn">Second image<input id="compareB" type="file" accept="image/*" hidden></label>
-    <button id="compareBtn">Compare images</button>
+    <button id="compareBtn">Compare pixel differences</button>
     <div id="compareResult" class="dim"></div>
+    <button id="semanticCompareBtn">Compare semantic similarity (AI)</button>
+    <div id="semanticCompareResult" class="dim"></div>
   </div>
   <div class="panel">
     <h2>Local visual search</h2>
