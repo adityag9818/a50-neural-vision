@@ -158,9 +158,9 @@ $('startBtn').onclick = async () => {
   if (wanted && camera.active()) {
     // Body and hand analysis is the primary live workload; skip the unrelated object detector.
     try {
-      $('liveVisionStatus').textContent = 'Loading automatic body and gesture recognition…';
-      await liveVision.startAuto(message => { $('liveVisionStatus').textContent = message; });
-      $('liveVisionStatus').textContent = 'Automatic body + hand + finger tracking active.';
+      $('liveVisionStatus').textContent = 'Loading body, hand, gesture and face landmark models…';
+      const readyMessage = await liveVision.startAuto(message => { $('liveVisionStatus').textContent = message; });
+      $('liveVisionStatus').textContent = readyMessage;
     } catch (error) {
       console.error(error);
       $('liveVisionStatus').textContent = `Recognition could not start: ${error.message}`;
@@ -205,7 +205,7 @@ function startLoop() {
         if (t0 - lastLiveUi > 350) {
           $('liveVisionDetails').textContent = liveVision.describe(liveOutput);
           $('hFps').textContent = `${camFps.toFixed(1)} camera FPS`;
-          $('hCount').textContent = `${liveOutput.people.length} people · ${liveOutput.hands.length} hands`;
+          $('hCount').textContent = `${liveOutput.people.length} people · ${liveOutput.hands.length} hands · ${(liveOutput.faces || []).length} faces`;
           $('hRes').textContent = `${overlay.width}×${overlay.height}`;
           lastLiveUi = t0;
         }
