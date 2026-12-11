@@ -197,7 +197,7 @@ function startLoop() {
     resize(video.videoWidth, video.videoHeight);
     const t0 = performance.now();
     // Dedicated real-time body pipeline: do not serialize an object detector ahead of pose/hand inference.
-    if (liveVision.currentMode() === 'auto') {
+    if (liveVision.currentMode()) {
       try {
         liveOutput = liveVision.process(video, t0);
         ctx.clearRect(0, 0, overlay.width, overlay.height);
