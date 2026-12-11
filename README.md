@@ -7,7 +7,10 @@ A mobile-first Progressive Web App (PWA) for on-device object detection on Andro
 - Live rear/front camera object detection, bounding boxes, confidence scores, short-lived IoU tracking IDs and object counts
 - Still-photo detection, annotated screenshots, JSON/CSV result logs
 - Four selectable object detector models with CPU/GPU fallback
-- On-demand image classification, face landmarks (no identity recognition), 21-point hand landmarks, 33-point pose landmarks, image segmentation and OCR (English)
+- On-demand image classification, face landmarks (no identity recognition), 21-point hand landmarks, 33-point pose landmarks, person/background segmentation and OCR (English)
+- Live full-body pose tracking for up to two people, estimated elbow/shoulder/hip/knee/ankle joint angles, short-term pose IDs and frame-normalized landmark movement estimates
+- Live hand landmark tracking with basic geometry-based labels (open palm, fist, pointing and finger count); live face landmarks without identity recognition
+- Selectable live pose, hands, face or segmentation mode; only one auxiliary model is active at a time
 - Motion difference between two tapped camera-frame captures; detector-based scene summary
 - Sparse video-clip analysis (up to 12 frames from the first 120 seconds)
 - Local visual matching across up to 30 selected images using a lightweight color histogram
@@ -79,6 +82,8 @@ Record actual values; do not assume a target FPS before testing. Stop the test i
 
 - Detection is limited to the classes supported by the selected model; it is not general scene understanding.
 - Tracking IDs are temporary and may change after occlusion or movement.
-- Semantic visual search, general-purpose scene reasoning, automatic gesture classification, multi-person identity tracking, bundled cloud AI provider, accounts and server-side storage are not included. The visual search ranks color similarity only; video analysis samples frames rather than tracking objects continuously through the clip. Auxiliary tasks are opt-in and may be slow or fail on low-memory/older browsers. OCR language is English by default. Cloud endpoint compatibility depends on its request format and CORS policy.
+- The object detector remains limited to its trained COCO label set (about 80 classes); 10,000-class object recognition is not included because no compatible trained model is bundled. A taxonomy or larger label list alone cannot add recognition capability.
+- RGB cameras estimate visible body landmarks and joint geometry; they do not see internal bones. Pose-derived activity labels and hand gestures are lightweight geometric heuristics, not a trained temporal action-recognition model. Pose IDs are short-term and can switch after occlusion or crossing people.
+- General-purpose scene reasoning, multi-person identity recognition, bundled cloud AI provider, accounts and server-side storage are not included. The visual search ranks color similarity only; video analysis samples frames rather than tracking objects continuously through the clip. Auxiliary tasks are opt-in and may be slow or fail on low-memory/older browsers. OCR language is English by default. Cloud endpoint compatibility depends on its request format and CORS policy.
 - Performance varies with lighting, browser version, model, available RAM, GPU driver and thermal state.
 - Do not use for medical, driving, security or other safety-critical decisions.
