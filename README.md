@@ -1,6 +1,6 @@
 # A50 Neural Vision 3.0
 
-A mobile-first Progressive Web App (PWA) for on-device object detection on Android phones, including the Samsung Galaxy A50 (4 GB RAM). It uses MediaPipe Tasks Vision in the browser. Camera frames and selected photos are processed locally; this app does not upload them.
+A mobile-first Progressive Web App (PWA) for on-device object detection on Android phones, including the Samsung Galaxy A50 (4 GB RAM). It uses MediaPipe Tasks Vision in the browser. Live camera frames and local analysis are processed on-device. Selected images are transmitted only if the user explicitly configures and confirms the optional cloud-description request. MediaPipe may send usage/performance metrics; its documentation states that input images and video are not sent to Google.
 
 ## Included in this release
 
@@ -67,7 +67,8 @@ The following tests must be completed on the actual Galaxy A50; automated deskto
 - [ ] Analyze portrait and landscape photos
 - [ ] Test each Neural Lab task separately; release its model before testing another
 - [ ] Test OCR on clear printed English text
-- [ ] Test image comparison with identical and different images
+- [ ] Test pixel and semantic image comparison with identical, similar and unrelated images
+- [ ] Test live Holistic landmarks with one person at low resolution; compare GPU and CPU fallback
 - [ ] Verify cloud upload only to a trusted HTTPS endpoint after explicit confirmation
 - [ ] Compare CPU and GPU; verify fallback if GPU inference fails
 - [ ] Change confidence, category filter, resolution and power mode

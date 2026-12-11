@@ -13,7 +13,7 @@
 </head>
 <body>
 <header>
-  <div class="brand">A50 <b>NEURAL VISION 3.0</b></div>
+  <div class="brand">A50 <b>NEURAL VISION 3.1</b></div>
   <div id="modelStatus" class="status">No model loaded</div>
 </header>
 <div id="toast" role="alert" hidden></div>
@@ -22,7 +22,7 @@
 <section id="view-home" class="view">
   <div class="hero">
     <h1>On-device object detection</h1>
-    <p>Camera frames are processed on this phone. Nothing is uploaded.</p>
+    <p>Live camera frames are processed on this phone. Images are sent to a server only if you configure and explicitly use the optional cloud-description tool.</p>
     <button class="primary" data-go="live">Open Live Vision</button>
   </div>
   <div class="cards">
@@ -139,7 +139,7 @@
   </div>
   <div class="panel">
     <h2>Image comparison</h2>
-    <p class="dim">Select two images to compare visual pixel differences. This is not semantic similarity.</p>
+    <p class="dim">Pixel comparison measures raw color differences. Semantic comparison loads a separate on-device MobileNetV3 embedding model and compares visual features.</p>
     <label class="btn">First image<input id="compareA" type="file" accept="image/*" hidden></label>
     <label class="btn">Second image<input id="compareB" type="file" accept="image/*" hidden></label>
     <button id="compareBtn">Compare pixel differences</button>
@@ -200,9 +200,9 @@
   </div>
   <div class="panel">
     <h2>Privacy and permissions</h2>
-    <p>The camera permission is used only to show and analyse the live view. Frames and photos are never sent to a server. Screenshots and exports are saved only when you tap the button. No face or identity data is collected.</p>
+    <p>Live camera frames are processed on this phone and are not sent as image data to Google. Screenshots and exports are saved only when you tap the button. The optional cloud-description tool transmits the selected image only after you configure an HTTPS endpoint and confirm sending. This app does not perform face identity recognition.</p>
     <p>If you blocked the camera: tap the icon left of the address bar, open Permissions, set Camera to Allow, then reload.</p>
-    <p class="dim">The internet is used only to download the app, the MediaPipe library (jsDelivr) and models (Hugging Face).</p>
+    <p class="dim">The internet is used to download the app, MediaPipe runtime and model files. MediaPipe may send usage/performance metrics to Google; its documentation says input images and video are processed on-device and are not sent to Google.</p>
   </div>
 </section>
 </main>
